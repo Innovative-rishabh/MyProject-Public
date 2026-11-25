@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/composemodal.tsx","./src/components/emaildetailmodal.tsx","./src/components/emailtable.tsx","./src/components/header.tsx","./src/components/sidebar.tsx","./src/components/statusbadge.tsx","./src/lib/api.ts","./src/types/email.ts"],"version":"5.9.3"}

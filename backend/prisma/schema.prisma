@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmailStatus {
+  SCHEDULED
+  PROCESSING
+  RATE_LIMITED
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model EmailBatch {
+  id              String     @id @default(uuid())
+  subject         String
+  body            String
+  senderId        String
+  senderEmail     String
+  senderName      String
+  startTime       DateTime
+  delayBetweenMs  Int
+  hourlyLimit     Int
+  totalRecipients Int
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  jobs            EmailJob[]
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model EmailJob {
+  id                String      @id @default(uuid())
+  idempotencyKey    String      @unique
+  batchId           String?
+  batch             EmailBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  senderId          String
+  senderEmail       String
+  senderName        String
+  recipientEmail    String
+  subject           String
+  body              String
+  scheduledAt       DateTime
+  originalSchedule  DateTime
+  delayBetweenMs    Int         @default(2000)
+  hourlyLimit       Int         @default(50)
+  status            EmailStatus @default(SCHEDULED)
+  attempts          Int         @default(0)
+  rescheduledCount  Int         @default(0)
+  bullJobId         String?
+  etherealMessageId String?
+  previewUrl        String?
+  errorMessage      String?
+  sentAt            DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([senderEmail, status])
+  @@index([recipientEmail])
+  @@index([createdAt(sort: Desc)])
+}
